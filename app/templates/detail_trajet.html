@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block contenu %}
+<div class="card">
+  <div class="card-body">
+    <h3>{{ trajet.ville_depart }} → {{ trajet.ville_arrivee }}</h3>
+    {% if trajet.statut == 'annule' %}
+      <span class="badge bg-danger">Annulé</span>
+    {% endif %}
+    <ul class="list-unstyled mt-3">
+      <li>Date : {{ trajet.date_heure.strftime('%d/%m/%Y à %H:%M') }}</li>
+      <li>Conducteur : {{ trajet.conducteur.nom }}</li>
+      <li>Prix par place : {{ trajet.prix }} DT</li>
+      <li>Places disponibles : {{ trajet.places_disponibles }} / {{ trajet.places_totales }}</li>
+    </ul>
+
+    {% if current_user.is_authenticated and current_user.id == trajet.conducteur_id and trajet.statut == 'actif' %}
+      <a href="{{ url_for('trajets.modifier', trajet_id=trajet.id) }}" class="btn btn-warning">Modifier</a>
+      <form method="post" action="{{ url_for('trajets.annuler', trajet_id=trajet.id) }}" class="d-inline"
+            onsubmit="return confirm('Annuler cette offre ?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn btn-danger">Annuler l'offre</button>
+      </form>
+    {% endif %}
+    <a href="{{ url_for('trajets.liste') }}" class="btn btn-secondary">Retour à la liste</a>
+  </div>
+</div>
+{% endblock %}

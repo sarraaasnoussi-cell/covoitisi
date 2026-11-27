@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2>Rechercher un trajet</h2>
+<form method="get" class="row g-2 mb-4">
+  <div class="col-md-3"><input class="form-control" name="depart" placeholder="Départ" value="{{ depart }}"></div>
+  <div class="col-md-3"><input class="form-control" name="arrivee" placeholder="Arrivée" value="{{ arrivee }}"></div>
+  <div class="col-md-3"><input class="form-control" type="date" name="date" value="{{ date }}"></div>
+  <div class="col-md-3"><button class="btn btn-primary w-100">Rechercher</button></div>
+</form>
+
+{% if trajets %}
+  <div class="row">
+    {% for t in trajets %}
+    <div class="col-md-6 mb-3">
+      <div class="card">
+        <div class="card-body">
+          <h5 class="card-title">{{ t.ville_depart }} → {{ t.ville_arrivee }}</h5>
+          <p class="card-text">
+            {{ t.date_heure.strftime('%d/%m/%Y à %H:%M') }}<br>
+            Conducteur : {{ t.conducteur.nom }}<br>
+            Prix : {{ t.prix }} DT · Places disponibles : {{ t.places_disponibles }}
+          </p>
+          <a href="{{ url_for('trajets.detail', trajet_id=t.id) }}" class="btn btn-outline-primary btn-sm">Détails</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="alert alert-info">Aucun trajet trouvé.</div>
+{% endif %}
+{% endblock %}
