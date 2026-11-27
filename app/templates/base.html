@@ -24,6 +24,14 @@
           <a class="nav-link" href="{{ url_for('trajets.publier') }}"
             >Publier</a
           >
+          <a
+            class="nav-link"
+            href="{{ url_for('reservations.mes_reservations') }}"
+            >Mes réservations</a
+          >
+          <a class="nav-link" href="{{ url_for('reservations.mes_trajets') }}"
+            >Mes trajets</a
+          >
           <span class="navbar-text me-2">Bonjour, {{ current_user.nom }}</span>
           <a class="nav-link" href="{{ url_for('auth.deconnexion') }}"
             >Déconnexion</a

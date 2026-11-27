@@ -23,10 +23,12 @@ def create_app(config_class=Config):
     from app.main import bp as main_bp
     from app.auth import bp as auth_bp
     from app.trajets import bp as trajets_bp
+    from app.reservations import bp as reservations_bp
 
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp, url_prefix="/auth")
     app.register_blueprint(trajets_bp, url_prefix="/trajets")
+    app.register_blueprint(reservations_bp, url_prefix="/reservations")
 
     from app import models  # noqa: F401
 

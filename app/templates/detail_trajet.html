@@ -21,6 +21,20 @@
         <button class="btn btn-danger">Annuler l'offre</button>
       </form>
     {% endif %}
+
+    {% if trajet.statut == 'actif' and current_user.is_authenticated and current_user.id != trajet.conducteur_id %}
+    <form method="post" action="{{ url_for('reservations.reserver', trajet_id=trajet.id) }}" class="row g-2 my-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="col-auto">
+        <input type="number" name="nb_places" class="form-control" min="1" max="{{ trajet.places_disponibles }}" value="1">
+      </div>
+      <div class="col-auto">
+        <button class="btn btn-success">Réserver</button>
+      </div>
+    </form>
+  {% elif not current_user.is_authenticated and trajet.statut == 'actif' %}
+    <p><a href="{{ url_for('auth.connexion') }}">Connectez-vous</a> pour réserver.</p>
+  {% endif %}
     <a href="{{ url_for('trajets.liste') }}" class="btn btn-secondary">Retour à la liste</a>
   </div>
 </div>

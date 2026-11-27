@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2>Mes trajets publiés</h2>
+{% if trajets %}
+  {% for t in trajets %}
+  <div class="card mb-3">
+    <div class="card-body">
+      <h5>{{ t.ville_depart }} → {{ t.ville_arrivee }}
+        {% if t.statut == 'annule' %}<span class="badge bg-danger">Annulé</span>{% endif %}
+      </h5>
+      <p>{{ t.date_heure.strftime('%d/%m/%Y à %H:%M') }} · {{ t.prix }} DT ·
+         Places : {{ t.places_disponibles }} / {{ t.places_totales }}</p>
+      {% set confirmees = t.reservations | selectattr('statut', 'equalto', 'confirmee') | list %}
+      {% if confirmees %}
+        <ul class="mb-2">
+        {% for r in confirmees %}
+          <li>{{ r.passager.nom }} ({{ r.passager.telephone or 'pas de téléphone' }}) : {{ r.nb_places }} place(s)</li>
+        {% endfor %}
+        </ul>
+      {% else %}
+        <p class="text-muted">Aucune réservation reçue.</p>
+      {% endif %}
+      <a href="{{ url_for('trajets.detail', trajet_id=t.id) }}" class="btn btn-outline-primary btn-sm">Détails</a>
+    </div>
+  </div>
+  {% endfor %}
+{% else %}
+  <div class="alert alert-info">Vous n'avez publié aucun trajet.</div>
+{% endif %}
+{% endblock %}

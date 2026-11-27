@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2>Mes réservations</h2>
+{% if reservations %}
+<table class="table align-middle">
+  <thead>
+    <tr><th>Trajet</th><th>Date</th><th>Places</th><th>Total</th><th>Statut</th><th></th></tr>
+  </thead>
+  <tbody>
+  {% for r in reservations %}
+    <tr>
+      <td><a href="{{ url_for('trajets.detail', trajet_id=r.trajet.id) }}">{{ r.trajet.ville_depart }} → {{ r.trajet.ville_arrivee }}</a></td>
+      <td>{{ r.trajet.date_heure.strftime('%d/%m/%Y %H:%M') }}</td>
+      <td>{{ r.nb_places }}</td>
+      <td>{{ r.nb_places * r.trajet.prix }} DT</td>
+      <td>
+        {% if r.statut == 'confirmee' %}<span class="badge bg-success">Confirmée</span>
+        {% else %}<span class="badge bg-secondary">Annulée</span>{% endif %}
+      </td>
+      <td>
+        {% if r.statut == 'confirmee' %}
+        <form method="post" action="{{ url_for('reservations.annuler', reservation_id=r.id) }}"
+              onsubmit="return confirm('Annuler cette réservation ?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-outline-danger">Annuler</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+  <div class="alert alert-info">Vous n'avez aucune réservation.</div>
+{% endif %}
+{% endblock %}
