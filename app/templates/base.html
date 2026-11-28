@@ -32,6 +32,10 @@
           <a class="nav-link" href="{{ url_for('reservations.mes_trajets') }}"
             >Mes trajets</a
           >
+
+          {% if current_user.role == 'admin' %}
+          <a class="nav-link" href="{{ url_for('admin.utilisateurs') }}">Admin</a>
+        {% endif %}
           <span class="navbar-text me-2">Bonjour, {{ current_user.nom }}</span>
           <a class="nav-link" href="{{ url_for('auth.deconnexion') }}"
             >Déconnexion</a

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2>Administration</h2>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link active" href="{{ url_for('admin.utilisateurs') }}">Utilisateurs</a></li>
+  <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.trajets') }}">Trajets</a></li>
+</ul>
+<table class="table align-middle">
+  <thead><tr><th>ID</th><th>Nom</th><th>Email</th><th>Rôle</th><th>Statut</th><th></th></tr></thead>
+  <tbody>
+  {% for u in utilisateurs %}
+    <tr>
+      <td>{{ u.id }}</td>
+      <td>{{ u.nom }}</td>
+      <td>{{ u.email }}</td>
+      <td>{{ u.role }}</td>
+      <td>
+        {% if u.actif %}<span class="badge bg-success">Actif</span>
+        {% else %}<span class="badge bg-danger">Bloqué</span>{% endif %}
+      </td>
+      <td class="d-flex gap-1">
+        <form method="post" action="{{ url_for('admin.bloquer', user_id=u.id) }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-warning">{{ 'Bloquer' if u.actif else 'Débloquer' }}</button>
+        </form>
+        <form method="post" action="{{ url_for('admin.supprimer_utilisateur', user_id=u.id) }}"
+              onsubmit="return confirm('Supprimer cet utilisateur et ses données ?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-danger">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

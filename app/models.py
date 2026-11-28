@@ -62,3 +62,10 @@ class Reservation(db.Model):
 @login_manager.user_loader
 def charger_utilisateur(user_id):
     return db.session.get(Utilisateur, int(user_id))
+
+@login_manager.user_loader
+def charger_utilisateur(user_id):
+    utilisateur = db.session.get(Utilisateur, int(user_id))
+    if utilisateur is not None and not utilisateur.actif:
+        return None
+    return utilisateur

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block contenu %}
+<h2>Administration</h2>
+<ul class="nav nav-tabs mb-3">
+  <li class="nav-item"><a class="nav-link" href="{{ url_for('admin.utilisateurs') }}">Utilisateurs</a></li>
+  <li class="nav-item"><a class="nav-link active" href="{{ url_for('admin.trajets') }}">Trajets</a></li>
+</ul>
+<table class="table align-middle">
+  <thead><tr><th>ID</th><th>Trajet</th><th>Date</th><th>Conducteur</th><th>Places</th><th>Statut</th><th></th></tr></thead>
+  <tbody>
+  {% for t in trajets %}
+    <tr>
+      <td>{{ t.id }}</td>
+      <td>{{ t.ville_depart }} → {{ t.ville_arrivee }}</td>
+      <td>{{ t.date_heure.strftime('%d/%m/%Y %H:%M') }}</td>
+      <td>{{ t.conducteur.nom }}</td>
+      <td>{{ t.places_disponibles }} / {{ t.places_totales }}</td>
+      <td>{{ t.statut }}</td>
+      <td>
+        <form method="post" action="{{ url_for('admin.supprimer_trajet', trajet_id=t.id) }}"
+              onsubmit="return confirm('Supprimer cette offre ?');">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="btn btn-sm btn-danger">Supprimer</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
