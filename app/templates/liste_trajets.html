@@ -1,32 +1,35 @@
 {% extends "base.html" %}
+{% block titre %}Trajets disponibles · CovoitISI{% endblock %}
 {% block contenu %}
-<h2>Rechercher un trajet</h2>
-<form method="get" class="row g-2 mb-4">
-  <div class="col-md-3"><input class="form-control" name="depart" placeholder="Départ" value="{{ depart }}"></div>
-  <div class="col-md-3"><input class="form-control" name="arrivee" placeholder="Arrivée" value="{{ arrivee }}"></div>
-  <div class="col-md-3"><input class="form-control" type="date" name="date" value="{{ date }}"></div>
-  <div class="col-md-3"><button class="btn btn-primary w-100">Rechercher</button></div>
+<div class="page-entete">
+  <h1>Trajets disponibles</h1>
+  <p>Filtrez par ville ou par date pour trouver votre trajet.</p>
+</div>
+
+<form class="recherche filtres" method="get">
+  <label class="seg"><i class="bi bi-geo-alt"></i>
+    <span><small>Départ</small><input name="depart" value="{{ depart }}" placeholder="Tunis" autocomplete="off"></span>
+  </label>
+  <label class="seg"><i class="bi bi-flag"></i>
+    <span><small>Arrivée</small><input name="arrivee" value="{{ arrivee }}" placeholder="Sousse" autocomplete="off"></span>
+  </label>
+  <label class="seg"><i class="bi bi-calendar3"></i>
+    <span><small>Date</small><input type="date" name="date" value="{{ date }}"></span>
+  </label>
+  <button class="btn btn-primary"><i class="bi bi-search"></i> Rechercher</button>
 </form>
 
 {% if trajets %}
-  <div class="row">
-    {% for t in trajets %}
-    <div class="col-md-6 mb-3">
-      <div class="card">
-        <div class="card-body">
-          <h5 class="card-title">{{ t.ville_depart }} → {{ t.ville_arrivee }}</h5>
-          <p class="card-text">
-            {{ t.date_heure.strftime('%d/%m/%Y à %H:%M') }}<br>
-            Conducteur : {{ t.conducteur.nom }}<br>
-            Prix : {{ t.prix }} DT · Places disponibles : {{ t.places_disponibles }}
-          </p>
-          <a href="{{ url_for('trajets.detail', trajet_id=t.id) }}" class="btn btn-outline-primary btn-sm">Détails</a>
-        </div>
-      </div>
-    </div>
-    {% endfor %}
-  </div>
+  <p class="compteur">{{ trajets|length }} trajet{{ 's' if trajets|length > 1 }} trouvé{{ 's' if trajets|length > 1 }}</p>
+  {% for t in trajets %}
+    {% include "_carte_trajet.html" %}
+  {% endfor %}
 {% else %}
-  <div class="alert alert-info">Aucun trajet trouvé.</div>
+  <div class="vide-page">
+    <i class="bi bi-signpost-split"></i>
+    <strong>Aucun trajet ne correspond.</strong>
+    <p class="mb-3">Essayez une autre date ou une ville voisine, ou publiez le vôtre.</p>
+    <a class="btn btn-primary" href="{{ url_for('trajets.publier') }}">Publier un trajet</a>
+  </div>
 {% endif %}
 {% endblock %}

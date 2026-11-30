@@ -1,41 +1,116 @@
 {% extends "base.html" %}
+{% block titre %}{{ trajet.ville_depart }} → {{ trajet.ville_arrivee }} · CovoitISI{% endblock %}
 {% block contenu %}
-<div class="card">
-  <div class="card-body">
-    <h3>{{ trajet.ville_depart }} → {{ trajet.ville_arrivee }}</h3>
-    {% if trajet.statut == 'annule' %}
-      <span class="badge bg-danger">Annulé</span>
-    {% endif %}
-    <ul class="list-unstyled mt-3">
-      <li>Date : {{ trajet.date_heure.strftime('%d/%m/%Y à %H:%M') }}</li>
-      <li>Conducteur : {{ trajet.conducteur.nom }}</li>
-      <li>Prix par place : {{ trajet.prix }} DT</li>
-      <li>Places disponibles : {{ trajet.places_disponibles }} / {{ trajet.places_totales }}</li>
-    </ul>
+<a class="retour" href="{{ url_for('trajets.liste') }}"><i class="bi bi-arrow-left"></i> Retour aux trajets</a>
 
-    {% if current_user.is_authenticated and current_user.id == trajet.conducteur_id and trajet.statut == 'actif' %}
-      <a href="{{ url_for('trajets.modifier', trajet_id=trajet.id) }}" class="btn btn-warning">Modifier</a>
-      <form method="post" action="{{ url_for('trajets.annuler', trajet_id=trajet.id) }}" class="d-inline"
-            onsubmit="return confirm('Annuler cette offre ?');">
-        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="btn btn-danger">Annuler l'offre</button>
-      </form>
-    {% endif %}
+<div class="detail-grille">
+  <div>
+    <div class="carte">
+      <div class="d-flex justify-content-between align-items-start mb-3">
+        <h2 class="mb-0">Itinéraire</h2>
+        {% if trajet.statut == 'annule' %}<span class="chip chip-rouge">Annulé</span>{% endif %}
+      </div>
+      <div class="itineraire itineraire-grand">
+        <div class="etape">{{ trajet.ville_depart }}
+          <small>Départ le {{ trajet.date_heure.strftime('%d/%m/%Y à %H:%M') }}</small>
+        </div>
+        <div class="etape">{{ trajet.ville_arrivee }}
+          <small>Arrivée</small>
+        </div>
+      </div>
+    </div>
 
-    {% if trajet.statut == 'actif' and current_user.is_authenticated and current_user.id != trajet.conducteur_id %}
-    <form method="post" action="{{ url_for('reservations.reserver', trajet_id=trajet.id) }}" class="row g-2 my-3">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      <div class="col-auto">
-        <input type="number" name="nb_places" class="form-control" min="1" max="{{ trajet.places_disponibles }}" value="1">
+    <div class="carte">
+      <h2>Conducteur</h2>
+      <div class="conducteur-carte">
+        <span class="avatar avatar-l">{{ trajet.conducteur.nom[:1]|upper }}</span>
+        <div>
+          <strong>{{ trajet.conducteur.nom }}</strong>
+          <span>Propose {{ trajet.places_totales }} place{{ 's' if trajet.places_totales > 1 }} sur ce trajet</span>
+        </div>
       </div>
-      <div class="col-auto">
-        <button class="btn btn-success">Réserver</button>
+    </div>
+
+    <div class="carte">
+      <h2>Places</h2>
+      <div class="sieges" aria-hidden="true">
+        {% for i in range(trajet.places_totales) %}
+          <span class="siege {{ 'libre' if i < trajet.places_disponibles else 'pris' }}"><i class="bi bi-person-fill"></i></span>
+        {% endfor %}
       </div>
-    </form>
-  {% elif not current_user.is_authenticated and trajet.statut == 'actif' %}
-    <p><a href="{{ url_for('auth.connexion') }}">Connectez-vous</a> pour réserver.</p>
-  {% endif %}
-    <a href="{{ url_for('trajets.liste') }}" class="btn btn-secondary">Retour à la liste</a>
+      <span class="text-secondary small">{{ trajet.places_disponibles }} libre{{ 's' if trajet.places_disponibles > 1 }} sur {{ trajet.places_totales }}</span>
+    </div>
   </div>
+
+  <aside class="detail-laterale">
+    <div class="carte">
+      {% if trajet.statut == 'annule' %}
+        <h2>Offre annulée</h2>
+        <p class="mb-0 text-secondary">Le conducteur a annulé cette offre. Elle n'est plus réservable.</p>
+
+      {% elif current_user.is_authenticated and current_user.id == trajet.conducteur_id %}
+        <div class="reserver-prix"><span class="prix">{{ '%g'|format(trajet.prix) }} <small>DT</small></span><span>par place</span></div>
+        <h2>Votre offre</h2>
+        <div class="d-flex gap-2 flex-wrap">
+          <a href="{{ url_for('trajets.modifier', trajet_id=trajet.id) }}" class="btn btn-primary"><i class="bi bi-pencil"></i> Modifier</a>
+          <form method="post" action="{{ url_for('trajets.annuler', trajet_id=trajet.id) }}"
+                onsubmit="return confirm('Annuler cette offre ?');">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button class="btn btn-outline-danger">Annuler l'offre</button>
+          </form>
+        </div>
+
+      {% elif current_user.is_authenticated %}
+        <div class="reserver-prix"><span class="prix">{{ '%g'|format(trajet.prix) }} <small>DT</small></span><span>par place</span></div>
+        {% if trajet.places_disponibles > 0 %}
+          <form method="post" action="{{ url_for('reservations.reserver', trajet_id=trajet.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <label class="form-label" for="nb_places">Nombre de places</label>
+            <div class="stepper">
+              <button type="button" data-delta="-1" aria-label="Une place de moins"><i class="bi bi-dash"></i></button>
+              <input type="number" id="nb_places" name="nb_places" class="form-control"
+                     min="1" max="{{ trajet.places_disponibles }}" value="1" data-prix="{{ trajet.prix }}">
+              <button type="button" data-delta="1" aria-label="Une place de plus"><i class="bi bi-plus"></i></button>
+            </div>
+            <div class="total"><span>Total</span><strong><span id="total">{{ '%g'|format(trajet.prix) }}</span> DT</strong></div>
+            <button class="btn btn-primary w-100">Réserver</button>
+          </form>
+        {% else %}
+          <span class="chip chip-gris">Complet</span>
+          <p class="mt-2 mb-0 text-secondary">Il n'y a plus de place sur ce trajet.</p>
+        {% endif %}
+
+      {% else %}
+        <div class="reserver-prix"><span class="prix">{{ '%g'|format(trajet.prix) }} <small>DT</small></span><span>par place</span></div>
+        <p class="text-secondary">Connectez-vous pour réserver une place.</p>
+        <a class="btn btn-primary w-100" href="{{ url_for('auth.connexion') }}">Se connecter</a>
+      {% endif %}
+    </div>
+  </aside>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  (function () {
+    var champ = document.getElementById('nb_places');
+    if (!champ) { return; }
+    var total = document.getElementById('total');
+    var prix = parseFloat(champ.dataset.prix) || 0;
+    function maj() {
+      var n = parseInt(champ.value, 10) || 1;
+      n = Math.min(Math.max(n, parseInt(champ.min, 10)), parseInt(champ.max, 10));
+      champ.value = n;
+      total.textContent = (n * prix).toFixed(2).replace(/\.00$/, '').replace('.', ',');
+    }
+    document.querySelectorAll('[data-delta]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        champ.value = (parseInt(champ.value, 10) || 1) + parseInt(b.dataset.delta, 10);
+        maj();
+      });
+    });
+    champ.addEventListener('change', maj);
+    maj();
+  })();
+</script>
 {% endblock %}

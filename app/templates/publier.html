@@ -1,21 +1,36 @@
 {% extends "base.html" %}
+{% from "_champs.html" import champ %}
+{% block titre %}Publier un trajet · CovoitISI{% endblock %}
 {% block contenu %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <h2>Publier un trajet</h2>
-    <form method="post" novalidate>
-      {{ form.hidden_tag() }}
-      {% for champ in [form.ville_depart, form.ville_arrivee, form.date_heure, form.places_totales, form.prix] %}
-        <div class="mb-3">
-          {{ champ.label(class="form-label") }}
-          {{ champ(class="form-control" + (" is-invalid" if champ.errors else "")) }}
-          {% for erreur in champ.errors %}
-            <div class="invalid-feedback">{{ erreur }}</div>
-          {% endfor %}
-        </div>
-      {% endfor %}
-      {{ form.submit(class="btn btn-primary") }}
-    </form>
+<div class="page-etroite">
+  <div class="page-entete">
+    <h1>Publier un trajet</h1>
+    <p>Indiquez l'itinéraire, la date et le prix par place.</p>
   </div>
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <section class="bloc">
+      <h2><i class="bi bi-signpost-2"></i> Itinéraire</h2>
+      <div class="grille-2">
+        {{ champ(form.ville_depart, 'geo-alt', 'Ex. Tunis') }}
+        {{ champ(form.ville_arrivee, 'flag', 'Ex. Sousse') }}
+      </div>
+    </section>
+    <section class="bloc">
+      <h2><i class="bi bi-calendar-event"></i> Départ</h2>
+      {{ champ(form.date_heure, 'clock') }}
+    </section>
+    <section class="bloc">
+      <h2><i class="bi bi-people"></i> Places et prix</h2>
+      <div class="grille-2">
+        {{ champ(form.places_totales, 'person', '', aide='Entre 1 et 8 places.') }}
+        {{ champ(form.prix, 'cash-coin', '', suffixe='DT par place') }}
+      </div>
+    </section>
+    <div class="actions">
+      <a class="btn btn-light" href="{{ url_for('trajets.liste') }}">Annuler</a>
+      {{ form.submit(class="btn btn-primary", value="Publier le trajet") }}
+    </div>
+  </form>
 </div>
 {% endblock %}

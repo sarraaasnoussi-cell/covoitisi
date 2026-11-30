@@ -1,21 +1,32 @@
 {% extends "base.html" %}
+{% from "_champs.html" import champ %}
+{% block titre %}Inscription · CovoitISI{% endblock %}
 {% block contenu %}
-<div class="row justify-content-center">
-  <div class="col-md-6">
-    <h2>Inscription</h2>
+<div class="auth">
+  <aside class="auth-panneau">
+    <a class="logo" href="{{ url_for('main.accueil') }}"><span class="logo-mark"><i class="bi bi-signpost-2"></i></span>CovoitISI</a>
+    <div>
+      <h2>Rejoignez les étudiants qui partagent la route.</h2>
+      <p>Un seul compte pour réserver des places ou publier vos trajets.</p>
+    </div>
+    <ul class="avantages">
+      <li><span class="icone-tuile"><i class="bi bi-search"></i></span><div><strong>Trouvez un trajet</strong>Par ville de départ, d'arrivée et par date.</div></li>
+      <li><span class="icone-tuile"><i class="bi bi-car-front"></i></span><div><strong>Proposez vos places</strong>Publiez un trajet en une minute.</div></li>
+    </ul>
+  </aside>
+  <section class="auth-form">
+    <h1>Créer un compte</h1>
+    <p>Quelques informations suffisent.</p>
     <form method="post" novalidate>
       {{ form.hidden_tag() }}
-      {% for champ in [form.nom, form.email, form.telephone, form.mot_de_passe, form.confirmation] %}
-        <div class="mb-3">
-          {{ champ.label(class="form-label") }}
-          {{ champ(class="form-control" + (" is-invalid" if champ.errors else "")) }}
-          {% for erreur in champ.errors %}
-            <div class="invalid-feedback">{{ erreur }}</div>
-          {% endfor %}
-        </div>
-      {% endfor %}
-      {{ form.submit(class="btn btn-primary") }}
+      {{ champ(form.nom, 'person', 'Prénom et nom') }}
+      {{ champ(form.email, 'envelope', 'vous@exemple.com') }}
+      {{ champ(form.telephone, 'telephone', '12 345 678') }}
+      {{ champ(form.mot_de_passe, 'lock', '', aide='6 caractères minimum.') }}
+      {{ champ(form.confirmation, 'lock-fill') }}
+      {{ form.submit(class="btn btn-primary", value="Créer mon compte") }}
     </form>
-  </div>
+    <p class="auth-lien">Déjà un compte ? <a href="{{ url_for('auth.connexion') }}">Se connecter</a></p>
+  </section>
 </div>
 {% endblock %}

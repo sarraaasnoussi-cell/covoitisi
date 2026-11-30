@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block titre %}Tableau de bord · CovoitISI{% endblock %}
+{% block contenu %}
+<div class="dash">
+  <nav class="dash-menu" aria-label="Navigation du tableau de bord">
+    <a class="actif" href="{{ url_for('main.tableau_de_bord') }}"><i class="bi bi-grid-1x2"></i> Vue d'ensemble</a>
+    <a href="{{ url_for('reservations.mes_reservations') }}"><i class="bi bi-ticket-perforated"></i> Mes réservations</a>
+    <a href="{{ url_for('reservations.mes_trajets') }}"><i class="bi bi-car-front"></i> Mes trajets</a>
+    <a href="{{ url_for('trajets.liste') }}"><i class="bi bi-search"></i> Rechercher</a>
+  </nav>
+
+  <div>
+    <div class="dash-entete">
+      <div>
+        <h1>Bonjour, {{ (current_user.nom.split() or [''])[0] }}</h1>
+        <p>Voici l'état de vos réservations et de vos offres.</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="icone-tuile"><i class="bi bi-ticket-perforated"></i></span>
+        <div><div class="stat-valeur">{{ reservations|length }}</div><div class="stat-label">Réservations à venir</div></div>
+      </div>
+      <div class="stat">
+        <span class="icone-tuile icone-tuile-bleu"><i class="bi bi-wallet2"></i></span>
+        <div><div class="stat-valeur">{{ '%g'|format(depense) }} <small>DT</small></div><div class="stat-label">Dépense prévue</div></div>
+      </div>
+      <div class="stat">
+        <span class="icone-tuile"><i class="bi bi-car-front"></i></span>
+        <div><div class="stat-valeur">{{ offres|length }}</div><div class="stat-label">Offres actives</div></div>
+      </div>
+      <div class="stat">
+        <span class="icone-tuile icone-tuile-bleu"><i class="bi bi-people"></i></span>
+        <div><div class="stat-valeur">{{ passagers }}</div><div class="stat-label">Places prises</div></div>
+      </div>
+    </div>
+
+    <div class="dash-colonnes">
+      <section class="panneau">
+        <div class="panneau-tete">
+          <h2>Mes prochains départs</h2>
+          <a class="lien-fleche" href="{{ url_for('reservations.mes_reservations') }}">Tout voir</a>
+        </div>
+        {% for r in reservations[:5] %}
+          <a class="ligne" href="{{ url_for('trajets.detail', trajet_id=r.trajet.id) }}">
+            <div>
+              <div class="ligne-titre">{{ r.trajet.ville_depart }} → {{ r.trajet.ville_arrivee }}</div>
+              <div class="ligne-sous">{{ r.trajet.date_heure.strftime('%d/%m/%Y à %H:%M') }}</div>
+            </div>
+            <span class="chip chip-vert">{{ r.nb_places }} place{{ 's' if r.nb_places > 1 }}</span>
+          </a>
+        {% else %}
+          <div class="vide">
+            Aucune réservation à venir.
+            <div><a class="btn btn-primary btn-sm" href="{{ url_for('trajets.liste') }}">Trouver un trajet</a></div>
+          </div>
+        {% endfor %}
+      </section>
+
+      <section class="panneau">
+        <div class="panneau-tete">
+          <h2>Mes prochaines offres</h2>
+          <a class="lien-fleche" href="{{ url_for('reservations.mes_trajets') }}">Tout voir</a>
+        </div>
+        {% for t in offres[:5] %}
+          {% set pct = ((t.places_totales - t.places_disponibles) * 100 / t.places_totales)|round|int %}
+          <a class="ligne" href="{{ url_for('trajets.detail', trajet_id=t.id) }}">
+            <div>
+              <div class="ligne-titre">{{ t.ville_depart }} → {{ t.ville_arrivee }}</div>
+              <div class="ligne-sous">{{ t.date_heure.strftime('%d/%m/%Y à %H:%M') }}</div>
+            </div>
+            <div class="text-end">
+              <div class="ligne-sous">{{ t.places_totales - t.places_disponibles }} / {{ t.places_totales }} places prises</div>
+              <div class="jauge"><span style="width: {{ pct }}%"></span></div>
+            </div>
+          </a>
+        {% else %}
+          <div class="vide">
+            Vous n'avez aucune offre active.
+            <div><a class="btn btn-primary btn-sm" href="{{ url_for('trajets.publier') }}">Publier un trajet</a></div>
+          </div>
+        {% endfor %}
+      </section>
+    </div>
+  </div>
+</div>
+{% endblock %}

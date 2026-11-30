@@ -1,62 +1,87 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="fr">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{% block titre %}CovoitISI{% endblock %}</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
-    <nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titre %}CovoitISI{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}?v=3" rel="stylesheet">
+</head>
+<body>
+  {% set ep = request.endpoint or '' %}
+  <header class="nav-site">
+    <nav class="navbar navbar-expand-lg">
       <div class="container">
-        <a class="navbar-brand" href="{{ url_for('main.accueil') }}"
-          >CovoitISI</a
-        >
-        <div class="navbar-nav ms-auto">
-          <a class="nav-link" href="{{ url_for('main.accueil') }}">Accueil</a>
-          <a class="nav-link" href="{{ url_for('trajets.liste') }}"
-            >Rechercher</a
-          >
-          {% if current_user.is_authenticated %}
-          <a class="nav-link" href="{{ url_for('trajets.publier') }}"
-            >Publier</a
-          >
-          <a
-            class="nav-link"
-            href="{{ url_for('reservations.mes_reservations') }}"
-            >Mes réservations</a
-          >
-          <a class="nav-link" href="{{ url_for('reservations.mes_trajets') }}"
-            >Mes trajets</a
-          >
-
-          {% if current_user.role == 'admin' %}
-          <a class="nav-link" href="{{ url_for('admin.utilisateurs') }}">Admin</a>
-        {% endif %}
-          <span class="navbar-text me-2">Bonjour, {{ current_user.nom }}</span>
-          <a class="nav-link" href="{{ url_for('auth.deconnexion') }}"
-            >Déconnexion</a
-          >
-          {% else %}
-          <a class="nav-link" href="{{ url_for('auth.connexion') }}"
-            >Connexion</a
-          >
-          <a class="nav-link" href="{{ url_for('auth.inscription') }}"
-            >Inscription</a
-          >
-          {% endif %}
+        <a class="logo" href="{{ url_for('main.accueil') }}">
+          <span class="logo-mark">
+            <svg width="20" height="12" viewBox="0 0 20 12" aria-hidden="true">
+              <circle cx="3.5" cy="6" r="2.8" fill="none" stroke="currentColor" stroke-width="1.8"/>
+              <line x1="7" y1="6" x2="13" y2="6" stroke="currentColor" stroke-width="1.8" stroke-dasharray="2 2.2"/>
+              <circle cx="16.5" cy="6" r="2.8" fill="currentColor"/>
+            </svg>
+          </span>
+          CovoitISI
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#menu" aria-controls="menu" aria-expanded="false" aria-label="Ouvrir le menu">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="collapse navbar-collapse" id="menu">
+          <ul class="navbar-nav me-auto ms-lg-4 gap-lg-1 mt-3 mt-lg-0">
+            <li class="nav-item"><a class="nav-link {{ 'active' if ep.startswith('trajets.') and ep != 'trajets.publier' }}" href="{{ url_for('trajets.liste') }}">Rechercher</a></li>
+            {% if current_user.is_authenticated %}
+            <li class="nav-item"><a class="nav-link {{ 'active' if ep == 'main.tableau_de_bord' }}" href="{{ url_for('main.tableau_de_bord') }}">Tableau de bord</a></li>
+            {% endif %}
+          </ul>
+          <div class="d-flex flex-column flex-lg-row align-items-stretch align-items-lg-center gap-2 mt-3 mt-lg-0">
+            {% if current_user.is_authenticated %}
+              <a class="btn btn-primary" href="{{ url_for('trajets.publier') }}"><i class="bi bi-plus-lg"></i> Publier un trajet</a>
+              <div class="dropdown">
+                <button class="user-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                  <span class="avatar">{{ current_user.nom[:1]|upper }}</span>
+                  <span>{{ (current_user.nom.split() or [''])[0] }}</span>
+                  <i class="bi bi-chevron-down small"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end menu-user">
+                  <li class="entete"><strong>{{ current_user.nom }}</strong><span>{{ current_user.email }}</span></li>
+                  <li><a class="dropdown-item" href="{{ url_for('main.tableau_de_bord') }}"><i class="bi bi-grid-1x2"></i> Tableau de bord</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('reservations.mes_reservations') }}"><i class="bi bi-ticket-perforated"></i> Mes réservations</a></li>
+                  <li><a class="dropdown-item" href="{{ url_for('reservations.mes_trajets') }}"><i class="bi bi-car-front"></i> Mes trajets</a></li>
+                  {% if current_user.role == 'admin' %}
+                  <li><a class="dropdown-item" href="{{ url_for('admin.utilisateurs') }}"><i class="bi bi-shield-lock"></i> Administration</a></li>
+                  {% endif %}
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="{{ url_for('auth.deconnexion') }}"><i class="bi bi-box-arrow-right"></i> Déconnexion</a></li>
+                </ul>
+              </div>
+            {% else %}
+              <a class="nav-link {{ 'active' if ep == 'auth.connexion' }}" href="{{ url_for('auth.connexion') }}">Connexion</a>
+              <a class="btn btn-primary" href="{{ url_for('auth.inscription') }}">Créer un compte</a>
+            {% endif %}
+          </div>
         </div>
       </div>
     </nav>
+  </header>
 
-    <main class="container mt-4">
-      {% with messages = get_flashed_messages(with_categories=true) %} {% for
-      categorie, message in messages %}
-      <div class="alert alert-{{ categorie }}">{{ message }}</div>
-      {% endfor %} {% endwith %} {% block contenu %}{% endblock %}
-    </main>
-  </body>
+  <main class="container py-4">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for categorie, message in messages %}
+        <div class="alert alert-{{ categorie }}" role="alert">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block contenu %}{% endblock %}
+  </main>
+
+  <footer class="pied">
+    <div class="container">CovoitISI, projet de L2-CS, année 2026/2027</div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
 </html>

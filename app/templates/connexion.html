@@ -1,21 +1,29 @@
 {% extends "base.html" %}
+{% from "_champs.html" import champ %}
+{% block titre %}Connexion · CovoitISI{% endblock %}
 {% block contenu %}
-<div class="row justify-content-center">
-  <div class="col-md-5">
-    <h2>Connexion</h2>
+<div class="auth">
+  <aside class="auth-panneau">
+    <a class="logo" href="{{ url_for('main.accueil') }}"><span class="logo-mark"><i class="bi bi-signpost-2"></i></span>CovoitISI</a>
+    <div>
+      <h2>Content de vous revoir.</h2>
+      <p>Retrouvez vos réservations et vos offres de trajets.</p>
+    </div>
+    <ul class="avantages">
+      <li><span class="icone-tuile"><i class="bi bi-wallet2"></i></span><div><strong>Partagez les frais</strong>Chaque place réservée allège le coût du trajet.</div></li>
+      <li><span class="icone-tuile"><i class="bi bi-lightning-charge"></i></span><div><strong>Réservez en un clic</strong>La confirmation est immédiate.</div></li>
+    </ul>
+  </aside>
+  <section class="auth-form">
+    <h1>Connexion</h1>
+    <p>Entrez vos identifiants pour continuer.</p>
     <form method="post" novalidate>
       {{ form.hidden_tag() }}
-      {% for champ in [form.email, form.mot_de_passe] %}
-        <div class="mb-3">
-          {{ champ.label(class="form-label") }}
-          {{ champ(class="form-control" + (" is-invalid" if champ.errors else "")) }}
-          {% for erreur in champ.errors %}
-            <div class="invalid-feedback">{{ erreur }}</div>
-          {% endfor %}
-        </div>
-      {% endfor %}
+      {{ champ(form.email, 'envelope', 'vous@exemple.com') }}
+      {{ champ(form.mot_de_passe, 'lock', 'Votre mot de passe') }}
       {{ form.submit(class="btn btn-primary") }}
     </form>
-  </div>
+    <p class="auth-lien">Pas encore de compte ? <a href="{{ url_for('auth.inscription') }}">Créer un compte</a></p>
+  </section>
 </div>
 {% endblock %}

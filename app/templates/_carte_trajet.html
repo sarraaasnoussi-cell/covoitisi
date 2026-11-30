@@ -1,0 +1,24 @@
+<article class="trajet">
+  <div class="trajet-heure">
+    <strong>{{ t.date_heure.strftime('%H:%M') }}</strong>
+    <span>{{ t.date_heure.strftime('%d/%m/%Y') }}</span>
+  </div>
+  <div class="itineraire">
+    <div class="etape">{{ t.ville_depart }}</div>
+    <div class="etape">{{ t.ville_arrivee }}</div>
+  </div>
+  <div class="trajet-conducteur">
+    <span class="avatar">{{ t.conducteur.nom[:1]|upper }}</span>
+    <span>{{ t.conducteur.nom }}</span>
+  </div>
+  <div class="trajet-fin">
+    <span class="prix">{{ '%g'|format(t.prix) }} <small>DT</small></span>
+    {% if t.places_disponibles > 0 %}
+      <span class="chip chip-bleu"><i class="bi bi-person"></i> {{ t.places_disponibles }} place{{ 's' if t.places_disponibles > 1 }}</span>
+    {% else %}
+      <span class="chip chip-gris">Complet</span>
+    {% endif %}
+  </div>
+  <a class="stretched-link" href="{{ url_for('trajets.detail', trajet_id=t.id) }}"
+     aria-label="Voir le trajet {{ t.ville_depart }} vers {{ t.ville_arrivee }}"></a>
+</article>

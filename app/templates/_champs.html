@@ -1,0 +1,12 @@
+{% macro champ(f, icone=None, placeholder='', aide=None, suffixe=None) %}
+<div class="champ">
+  {{ f.label(class="form-label") }}
+  <div class="input-group{{ ' is-invalid' if f.errors }}">
+    {% if icone %}<span class="input-group-text"><i class="bi bi-{{ icone }}"></i></span>{% endif %}
+    {{ f(class="form-control" ~ (" is-invalid" if f.errors else ""), placeholder=placeholder) }}
+    {% if suffixe %}<span class="input-group-text">{{ suffixe }}</span>{% endif %}
+  </div>
+  {% for e in f.errors %}<div class="champ-erreur">{{ e }}</div>{% endfor %}
+  {% if aide %}<div class="champ-aide">{{ aide }}</div>{% endif %}
+</div>
+{% endmacro %}

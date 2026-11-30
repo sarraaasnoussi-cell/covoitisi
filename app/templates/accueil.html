@@ -1,7 +1,94 @@
-{% extends "base.html" %}
-{% block contenu %}
-<div class="p-5 bg-light rounded">
-  <h1>Bienvenue sur CovoitISI</h1>
-  <p class="lead">Le covoiturage entre étudiants, simple et rapide.</p>
-</div>
+{% extends "base.html" %} {% block contenu %}
+<section class="hero">
+  <div class="hero-texte">
+    <h1>Partagez le trajet, divisez les frais.</h1>
+    <p>
+      Trouvez une place dans la voiture d'un autre étudiant, ou proposez vos
+      places libres sur vos trajets habituels.
+    </p>
+
+    <form
+      class="recherche"
+      method="get"
+      action="{{ url_for('trajets.liste') }}"
+    >
+      <label class="seg"
+        ><i class="bi bi-geo-alt"></i>
+        <span
+          ><small>Départ</small
+          ><input name="depart" placeholder="Tunis" autocomplete="off"
+        /></span>
+      </label>
+      <label class="seg"
+        ><i class="bi bi-flag"></i>
+        <span
+          ><small>Arrivée</small
+          ><input name="arrivee" placeholder="Sousse" autocomplete="off"
+        /></span>
+      </label>
+      <label class="seg"
+        ><i class="bi bi-calendar3"></i>
+        <span><small>Date</small><input type="date" name="date" /></span>
+      </label>
+      <button class="btn btn-primary">
+        <i class="bi bi-search"></i> Rechercher
+      </button>
+    </form>
+
+    <div class="hero-points">
+      <span><i class="bi bi-check-circle"></i>Réservation immédiate</span>
+      <span><i class="bi bi-check-circle"></i>Annulation en un clic</span>
+    </div>
+  </div>
+  <div class="hero-visuel">{% include "_illustration.html" %}</div>
+</section>
+
+{% if prochains %}
+<section class="section">
+  <div class="section-tete">
+    <h2>Prochains départs</h2>
+    <a class="lien-fleche" href="{{ url_for('trajets.liste') }}"
+      >Voir tous les trajets <i class="bi bi-arrow-right"></i
+    ></a>
+  </div>
+  {% for t in prochains %} {% include "_carte_trajet.html" %} {% endfor %}
+</section>
+{% endif %}
+
+<section class="section">
+  <h2>Comment ça marche</h2>
+  <div class="pas-grille">
+    <div class="pas">
+      <div class="icone-tuile"><i class="bi bi-search"></i></div>
+      <h3>Cherchez un trajet</h3>
+      <p>Filtrez par ville de départ, ville d'arrivée et date.</p>
+    </div>
+    <div class="pas">
+      <div class="icone-tuile"><i class="bi bi-ticket-perforated"></i></div>
+      <h3>Réservez vos places</h3>
+      <p>Choisissez le nombre de places. La confirmation est immédiate.</p>
+    </div>
+    <div class="pas">
+      <div class="icone-tuile"><i class="bi bi-grid-1x2"></i></div>
+      <h3>Suivez tout au même endroit</h3>
+      <p>Votre tableau de bord regroupe vos réservations et vos offres.</p>
+    </div>
+  </div>
+</section>
+
+<section class="bandeau">
+  <div>
+    <h2>Vous avez des places libres ?</h2>
+    <p>Publiez votre trajet en une minute et partagez les frais.</p>
+  </div>
+  {% if current_user.is_authenticated %}
+  <a class="btn btn-primary" href="{{ url_for('trajets.publier') }}"
+    >Publier un trajet</a
+  >
+  {% else %}
+  <a class="btn btn-primary" href="{{ url_for('auth.inscription') }}"
+    >Créer un compte</a
+  >
+  {% endif %}
+</section>
 {% endblock %}
